@@ -1,5 +1,9 @@
 # Portfolio Tracker · net worth and investment tracker
 
+[![Portfolio Tracker in 30 seconds](docs/video/promo.gif)](docs/video/promo.mp4)
+
+<sub>30-second tour with sample data. Click the animation for the full-quality MP4.</sub>
+
 A single-page app for tracking your net worth across index funds, ETFs, stocks, crypto and cash accounts, all in euros. It computes real returns (money-weighted IRR and time-weighted TWR) and Spanish capital-gains tax (FIFO plus the two-month wash-sale rule). It also compares your portfolio against a benchmark index and projects your net worth 20 years ahead.
 
 It is built to be published as a **claude.ai Artifact**: one self-contained HTML file. Data lives in the Artifact's own database, and prices are refreshed by a scheduled Claude routine in the cloud. Without that database the app starts in **demo mode** with a sample portfolio, so you can open `app.html` in any browser and see it working.
