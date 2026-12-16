@@ -36,16 +36,17 @@ function toReview() {
 }
 function vHome() {
   if (!res || !res.series.length) return emptyState('Add assets and transactions to see your portfolio.');
-  return `<div class="grid g-2e">${moveBreakdown() || ''}${toReview()}</div>
+  return `<section class="panel evo-hero">
+    <div class="panel-h"><h2>Over time</h2>${evoSeg()}</div>
+    <div class="legend" id="mainLegend"></div>
+    <div class="chart tall"><canvas id="cMain" role="img" aria-label="Net worth over time; slide to see each day in the big figure"></canvas></div>
+    <div class="evo-per">${periodSeg(ui.period, 'p')}</div>
+    <div class="small muted" id="mainFoot"></div>
+  </section>
+  <div class="grid g-2e">${moveBreakdown() || ''}${toReview()}</div>
   ${estPanel()}
   ${dropLine()}
-  ${goalLine()}
-  <section class="panel">
-    <div class="panel-h"><h2>Over time</h2>${periodSeg(ui.period, 'p')}</div>
-    <div class="evo-bar">${evoSeg()}<div class="legend" id="mainLegend"></div></div>
-    <div class="chart tall"><canvas id="cMain" role="img" aria-label="Net worth over time"></canvas></div>
-    <div class="small muted" id="mainFoot"></div>
-  </section>`;
+  ${goalLine()}`;
 }
 vHome.after = function () { vSummary.after(); };
 /** The savings goal in one line (the detail lives in Plan). */
@@ -181,20 +182,17 @@ function vAnalysis() {
     kpi('Costs', eur(fees), 'trading · the TER is on the asset page'),
     kpi('Your money has earned', pctS(t.xirr, 1), 'annual IRR · since the start', cls(t.xirr), `Money-weighted: it takes into account when and how much you contributed. The one on Home (${ok(t.twrAnn) ? `≈ ${pctS(t.twrAnn, 0)} a year` : 'TWR'}) measures the strategy, as if all the money had been there from the start. If you contributed a lot just before rises, the IRR comes out higher.`),
   ].join('');
-  const idx = res.benchmark && b ? `<section class="panel" id="idxPanel"><div class="panel-h"><div><h2>Against ${esc(benchName())}</h2><span class="small muted">each euro of your strategy against the index, in the period</span></div><div class="legend"><span><i class="line" style="background:${cssv('--s1')}"></i>You</span><span><i class="line" style="background:${cssv('--s2')}"></i>${esc(benchName())}</span></div></div>
-    ${ix ? `<p class="idx-lead">${since()} With the same money in the index you would have <b class="num">${eur(ix.sim, 0)}</b>; you have <b class="num">${eur(ix.V, 0)}</b> (<span class="${cls(ix.V - ix.sim)}">${eurS(ix.V - ix.sim, 0)}</span>). <span class="small muted">The points below measure the strategy, as if all the money had been there from the start; the euros, your real money with its dates. That is why they are not proportional.</span></p>` : ''}
+  const idx = res.benchmark && b ? `<section class="panel" id="idxPanel"><div class="panel-h"><div><h2>Against ${esc(benchName())}${ib('Against the index', `<p>Compares each euro of your strategy with the same euro in ${esc(benchName())}, over the period chosen above.</p>${ix ? `<p>The percentages measure the strategy, as if all the money had been there from the start. The euros use your real money with its dates. That is why they are not proportional.</p><p>Since the start you have put in out of your pocket (buys − sales) ${eur(ix.pocket, 0)}. Index IRR ${pctS(ix.simIrr, 1)}, yours ${pctS(ix.irr, 1)}.</p>` : ''}${!low && ok(b.beta) ? `<p>With a beta of ${ratio(b.beta)}, if the index falls 10 % your portfolio tends to fall ~${pct(Math.abs(b.beta * 0.1), 1)}.</p>` : ''}<p class="muted">The index is chosen in Settings.</p>`)}</h2><span class="small muted">${ok(diff) ? `${diff >= 0 ? 'You beat it by' : 'You trail it by'} ${ppt(Math.abs(diff), 1)} in the period` : 'in the period'}</span></div><div class="legend"><span><i class="line" style="background:${cssv('--s1')}"></i>You</span><span><i class="line" style="background:${cssv('--s2')}"></i>${esc(benchName())}</span></div></div>
+    ${ix ? `<p class="idx-lead">${since()} With the same money in the index you would have <b class="num">${eur(ix.sim, 0)}</b>; you have <b class="num">${eur(ix.V, 0)}</b> (<span class="${cls(ix.V - ix.sim)}">${eurS(ix.V - ix.sim, 0)}</span>).</p>` : ''}
     <div class="chart"><canvas id="cVsB" role="img" aria-label="Your return against the index"></canvas></div>
     <div class="idx3"><div class="tile"><span class="l">You</span><span class="v num ${cls(st.twr)}">${pctS(st.twr, 1)}</span></div><div class="tile"><span class="l">Index</span><span class="v num ${cls(b.twr)}">${pctS(b.twr, 1)}</span></div><div class="tile"><span class="l">Difference</span><span class="v num ${cls(diff)}">${ppt(diff, 1, true)}</span></div></div>
-    <p class="small" style="margin:0">In the period ${diff >= 0 ? 'you beat it' : 'you trail it'} by <b>${ppt(Math.abs(diff), 1)}</b>.${!low && ok(b.beta) ? ` With a beta of ${ratio(b.beta)}, if the index falls 10 % your portfolio tends to fall ~${pct(Math.abs(b.beta * 0.1), 1)}.` : ''}</p>
-    ${ix ? `<div class="idx-euros">${since()} Out of your pocket (buys − sales): ${eur(ix.pocket, 0)} · index IRR ${pctS(ix.simIrr, 1)}, yours ${pctS(ix.irr, 1)}.</div>` : ''}
     <details class="an-more"><summary>More data against the index</summary><div class="stats">
       ${S3('Beta', ratio(b.beta))}${S3('Annual alpha', pctS(b.alpha), cls(b.alpha))}${S3('Correlation', ratio(b.corr))}${S3('Tracking error', pct(b.trackingError, 1))}${S3('Upside capture', pct(b.upCapture, 0))}${S3('Downside capture', pct(b.downCapture, 0))}${S2('Weeks compared', String(b.weeks))}
     </div>${low ? '<p class="small muted">With so few daily prices, beta, alpha and the captures are hidden: they would be distorted.</p>' : ''}
     ${ix ? `<div class="chart sm" style="margin-top:10px"><canvas id="cIdx" role="img" aria-label="Your investments against the same money in the index, in euros"></canvas></div><p class="note" style="margin:6px 0 0">In euros: your investments, the same money on the same dates in the index, and what came out of your pocket. The index is chosen in Settings.</p>` : ''}</details>
   </section>` : '';
-  const monthsPanel = `<section class="panel" id="monthPanel"><div class="panel-h"><h2>Month by month</h2><span class="small muted">TWR per month; ${window.innerWidth < 640 ? 'the last row' : 'the last column'}, the year</span></div>${heatmap()}
-    ${mv.length ? `<p class="small muted" style="margin:6px 0 0">The table shows your whole history. In the chosen period (${fdate(st.from)} – ${fdate(st.to)}), ${mPos} of ${mv.length} months were positive${mAll.length > mv.length ? ` (not counting ${mAll.length - mv.length} with no data, "n/a")` : ''}. Best, ${mName(bestM[0])} (${pctS(bestM[1], 1)}); worst, ${mName(worstM[0])} (${pctS(worstM[1], 1)}).</p>` : ''}</section>`;
-  const risk = `<section class="panel" id="riskPanel"><div class="panel-h"><h2>Risk and drawdowns</h2><span class="small muted" id="ddInfo"></span></div>
+  const monthsPanel = `<section class="panel" id="monthPanel"><div class="panel-h"><div><h2>Month by month${ib('Month by month', `<p>Return (TWR) of each month; ${window.innerWidth < 640 ? 'the last row' : 'the last column'} is the year's.</p><p>The table shows your whole history, not just the chosen period.${mAll.length > mv.length ? ` "n/a": months without enough price data (${mAll.length - mv.length} in the period).` : ''}</p>`)}</h2>${mv.length ? `<span class="small muted">${mPos} of ${mv.length} months positive · best ${mName(bestM[0])} (${pctS(bestM[1], 1)}), worst ${mName(worstM[0])} (${pctS(worstM[1], 1)})</span>` : ''}</div></div>${heatmap()}</section>`;
+  const risk = `<section class="panel" id="riskPanel"><div class="panel-h"><h2>Risk and drawdowns${low ? ib('Risk and drawdowns', '<p>With so few daily prices, volatility and VaR cannot be interpreted yet, and the exact week of each fall may vary slightly.</p>') : ''}</h2><span class="small muted" id="ddInfo"></span></div>
     <div class="chart sm"><canvas id="cDD" role="img" aria-label="Drawdown from highs"></canvas></div>
     <div class="stats">
       ${S2('Maximum drawdown in the period', pct(st.maxDD, 1), 'loss', st.maxDDPeak ? `${fdate(st.maxDDPeak)} → ${fdate(st.maxDDTrough)}${st.maxDDTrough ? (st.maxDDRecovery ? ` · recovered on ${fdate(st.maxDDRecovery)}` : ' · not recovered') : ''}` : '')}
@@ -202,12 +200,10 @@ function vAnalysis() {
       ${S3('Weekly VaR 95 %', pct(st.var95), '', ok(st.var95) ? `≈ ${eur(st.var95 * V, 0)} today · exceeded 1 week in 20` : 'needs ≥ 20 weeks')}
       ${S3('Weekly CVaR 95 %', pct(st.cvar95), '', ok(st.cvar95) ? `≈ ${eur(st.cvar95 * V, 0)} on average in those weeks` : '')}
     </div>
-    ${low ? '<p class="small muted" style="margin:6px 0 0">With so few daily prices, volatility and VaR cannot be interpreted yet.</p>' : ''}
     ${dropHistory()}</section>`;
-  const contrib = `<section class="panel"><div class="panel-h"><div><h2>What each fund has contributed ${since()}</h2><span class="small muted">unrealized + realized + income; closed ones in grey; those under €20, grouped</span></div></div><div class="chart sm" id="contribBox"><canvas id="cContrib" role="img" aria-label="Contribution by asset"></canvas></div></section>`;
-  return `<div class="an-top">${periodSeg(ui.aPeriod, 'ap')}<span class="small muted">Everything in this tab uses this period (${fdate(st.from)} – ${fdate(st.to)}), except what is marked ${since()}</span></div>
-  ${st.days < 365 ? '<div class="banner info"><div><b>Short period.</b> With less than a year of data the figures change a lot from one week to the next: take them as a guide.</div></div>' : ''}
-  ${low ? `<div class="banner" id="covWarn"><div><b>Few daily prices:</b> in ${pct(cov.share, 0)} of the sessions in the period most of the value has no quote for that day. That is why volatility, VaR, beta and the captures are hidden${cov.since ? `. Choose a period from ${fdate(cov.since)} to see them` : ''}.</div></div>` : ''}
+  const contrib = `<section class="panel"><div class="panel-h"><div><h2>What each fund has contributed${ib('What each fund has contributed', '<p>Since the start: what you have gained or lost without selling (unrealized), plus what you realized when selling, plus income.</p><p>Closed positions are shown in grey and those under €20 are grouped.</p>')}</h2><span class="small muted">since the start</span></div></div><div class="chart sm" id="contribBox"><canvas id="cContrib" role="img" aria-label="Contribution by asset"></canvas></div></section>`;
+  return `<div class="an-top">${periodSeg(ui.aPeriod, 'ap')}<span class="small muted">${fdate(st.from)} – ${fdate(st.to)}${ib('The period', `<p>Everything in this tab uses this period, except what is marked "since the start".</p>${st.days < 365 ? '<p>With less than a year of data, the figures change a lot from one week to the next: take them as a guide.</p>' : ''}${low ? `<p>Few daily prices: in ${pct(cov.share, 0)} of the sessions in the period most of the value has no quote for that day. That is why volatility, VaR, beta and the captures are hidden${cov.since ? `. Choose a period from ${fdate(cov.since)} to see them` : ''}.</p>` : ''}`)}</span></div>
+  ${low ? `<p class="small muted" id="covWarn" style="margin:-4px 2px 0">Few daily prices: some risk figures are hidden.</p>` : ''}
   <section class="kpis">${kp}</section>
   ${idx}
   ${monthsPanel}

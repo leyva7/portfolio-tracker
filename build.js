@@ -9,7 +9,7 @@ const app = (dir, names) => names.map((n) => `js/app/${dir}/${n}.js`);
 // Order = order in the page. Strings starting with '<' are literal markup; the rest are files under src/.
 const PARTS = [
   'head.html',
-  ...style('<style>\n', ['base', 'header-nav', 'components', 'forms', 'tiles', 'mobile', 'polish', 'mobile-v21', 'calm-theme', 'sections'].map((n) => `styles/${n}.css`)),
+  ...style('<style>\n', ['base', 'header-nav', 'components', 'forms', 'tiles', 'mobile', 'polish', 'mobile-v21', 'calm-theme', 'sections', 'inspired', 'wide'].map((n) => `styles/${n}.css`)),
   'body.html',
   ...style('<style id="anim">\n', ['styles/motion.css']),
   ...script(['js/motion.js']),
@@ -18,7 +18,7 @@ const PARTS = [
   // The app is one IIFE: config.js opens it and boot.js closes it; the files share its scope.
   ...script([
     ...app('core', ['config', 'format', 'state', 'demo', 'capabilities', 'prices']),
-    'js/app/ui/charts.js', 'js/app/core/periods.js', 'js/app/ui/header.js', 'js/app/core/patrimony.js',
+    'js/app/ui/charts.js', 'js/app/ui/info.js', 'js/app/core/periods.js', 'js/app/ui/header.js', 'js/app/core/patrimony.js',
     ...app('tabs', ['insights', 'summary', 'cash', 'claude-analysis', 'positions', 'transactions', 'analysis', 'efficiency', 'analyst', 'regions', 'drawdowns', 'estimate', 'projection', 'taxes', 'assets', 'world-map', 'sections']),
     ...app('modals', ['forms', 'asset-detail']),
     ...app('import', ['import', 'myinvestor']),

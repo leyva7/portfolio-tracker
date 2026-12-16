@@ -75,7 +75,7 @@ function moveBreakdown() {
       ${row('Money in or out', ext, 'deposits, withdrawals and buys with outside money')}
       <div class="stat"><span class="k"><b>Change in net worth</b><small>${k[0] === 'S' ? `week of ${fdate(E.addDays(from, 1), { year: undefined })}` : `since ${fdate(from)}`}</small></span><span class="v num ${cls(dP)}"><b>${eurS(dP, 0)}</b></span></div>${k[0] === 'S' && today < res.totals.today ? (() => { const after = Object.values(S.txs).filter((x) => x.date > today && ['buy', 'sell'].includes(x.type)).map((x) => `${x.type === 'buy' ? 'buy' : 'sale'} ${esc(assetById(x.assetId)?.ticker || '')} ${eur(Math.abs((res.txEUR[x.id] || {}).eur || 0), 0)}`).concat(cashList().flatMap((c) => cashMoves(c)).filter((m) => m.d > today && m.t !== 'open' && !/^sale\b/i.test(m.n || '')).map((m) => `${m.t === 'interest' ? 'interest' : m.a >= 0 ? 'deposit' : 'withdrawal'} ${eurS(m.a, 0)}`)); return after.length ? `<p class="small muted" style="margin:8px 0 0">Recorded after the close of ${fdate(today, { year: undefined })}: ${after.join(' · ')}. It counts in the following week.</p>` : ''; })() : ''}
     </div>
-    ${sold > 0.5 || bought > 0.5 ? `<p class="small muted" style="margin:8px 0 0">${sold > 0.5 ? `You sold <b class="num">${eur(sold, 0)}</b>` : ''}${sold > 0.5 && bought > 0.5 ? ' and ' : ''}${bought > 0.5 ? `${sold > 0.5 ? 'bought' : 'You bought'} <b class="num">${eur(bought, 0)}</b>` : ''}. Moving money between sales, Cash and buys does not change net worth; only money coming in from outside counts.</p>` : ''}
+    ${sold > 0.5 || bought > 0.5 ? `<p class="small muted" style="margin:8px 0 0">${sold > 0.5 ? `You sold <b class="num">${eur(sold, 0)}</b>` : ''}${sold > 0.5 && bought > 0.5 ? ' and ' : ''}${bought > 0.5 ? `${sold > 0.5 ? 'bought' : 'You bought'} <b class="num">${eur(bought, 0)}</b>` : ''}.${ib('Buys and sales', '<p>Moving money between sales, Cash and buys does not change net worth; only money coming in from outside counts.</p>')}</p>` : ''}
   </section>`;
 }
 vSummary.after = function () {
@@ -84,10 +84,10 @@ vSummary.after = function () {
   let foot = '';
   const cash = pts.map((p) => cashAt(p.date));
   const C = chartBase(); if (!C) return;
-  if (evoView() === 'class') evoByType(pts, cash); else evoTotal(pts, cash);
+  const evoCh = evoView() === 'class' ? evoByType(pts, cash) : evoTotal(pts, cash); heroScrub(evoCh, pts, cash);
   const last = pts[pts.length - 1], b = base || { pnl: 0 };
   const firstCash = cashList().map((c) => (cashPts(c)[0] || [])[0]).filter(Boolean).sort()[0];
-  foot = (firstCash && firstCash > (pts[0] || {}).date ? `Cash counts from when you recorded it (${fdate(firstCash)}). ` : '') + `In the period your investments gained <b class="${cls(last.pnl - b.pnl)} num">${eurS(last.pnl - b.pnl, 0)}</b>. ` + (evoView() === 'class' ? 'Each band is an asset class, from less to more risk going up; the top edge is your total net worth.' : 'The band between the two lines is what you have gained or lost on top of what you put in. Selling does not change net worth: the money moves to cash.');
+  foot = `In the period your investments gained <b class="${cls(last.pnl - b.pnl)} num">${eurS(last.pnl - b.pnl, 0)}</b>.` + ib('How to read the chart', `<p>${evoView() === 'class' ? 'Each band is an asset class, from less to more risk going up; the top edge is your total net worth.' : 'The solid line is your net worth (investments + cash) and the dashed one is the money you have put in. The band between them is what you have gained or lost on top of what you put in.'}</p><p>Selling does not change net worth: the money moves to cash.</p>${firstCash && firstCash > (pts[0] || {}).date ? `<p>Cash counts from when you recorded it (${fdate(firstCash)}).</p>` : ''}<p class="muted">Slide your finger (or move the mouse) over the chart to see each day's net worth up top, in the big figure.</p>`);
   $('#mainFoot').innerHTML = foot;
   const al = classAlloc();
   donutLegend(mkDonut($('#cAlloc'), al.map((a) => a.label), al.map((a) => a.value), al.map((a) => a.color)), $('.alloc-list'));
@@ -146,3 +146,21 @@ function donutLegend(ch, ul) {
   ul.addEventListener('click', (e) => { const li = e.target.closest('li[data-di]'); if (!li || e.pointerType === 'mouse') return; if (fT) { fT = 0; return; } hl(cur === +li.dataset.di ? null : +li.dataset.di); });
 }
 
+
+/** Yahoo-style scrub: while the finger (or mouse) moves over the evolution chart, the big hero figure shows that day's net worth. */
+function heroScrub(ch, pts, cash) {
+  const cv = ch && ch.canvas, hv = $('#heroValue'), hd = $('#heroDay'); if (!cv || !hv || !pts.length) return;
+  let saved = null;
+  const show = (ev) => {
+    const el = ch.getElementsAtEventForMode(ev, 'index', { intersect: false }, false); if (!el.length) return;
+    const i = el[0].index, p = pts[i]; if (!p) return;
+    if (!saved) saved = { v: hv.textContent, d: hd.textContent, dc: hd.className, dh: hd.hidden };
+    const tot = p.value + cash[i], inv = p.invested + cash[i];
+    hv.textContent = eur(tot); hd.hidden = false; hd.className = 'pill ' + (cls(tot - inv) || 'flat');
+    hd.textContent = `${fdate(p.date)} · ${tot - inv >= 0 ? 'gained' : 'lost'} ${eurS(tot - inv, 0)}`;
+    document.body.classList.add('scrubbing');
+  };
+  const back = () => { if (!saved) return; hv.textContent = saved.v; hd.textContent = saved.d; hd.className = saved.dc; hd.hidden = saved.dh; saved = null; document.body.classList.remove('scrubbing'); };
+  cv.addEventListener('pointermove', show); cv.addEventListener('pointerdown', show);
+  cv.addEventListener('pointerleave', back); cv.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') back(); }); cv.addEventListener('pointercancel', back);
+}

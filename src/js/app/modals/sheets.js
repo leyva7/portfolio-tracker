@@ -83,3 +83,63 @@ function openRepeatBuys() {
     });
   });
 }
+/* ---------- Quick buy (Toss-style): big amount, own number pad, fund chips; saves at the fund's NAV of that date ---------- */
+function quickBuyAssets() {
+  const rb = recentBuys().map((x) => x.assetId); const open = res ? res.positions.filter((p) => p.open).sort((a, b) => b.value - a.value).map((p) => p.assetId) : [];
+  return [...new Set([...rb, ...open])].map(assetById).filter((a) => a && !a.inactive && a.type !== 'cash');
+}
+function qbPrice(a, date) { if (!a) return null; if (a.type === 'fund') { const n = navOn(a.id, date); return n && n.v > 0 ? { d: n.d, v: n.v } : null; } const lp = lastPx(a.id); return lp && +lp[1] > 0 ? { d: lp[0], v: +lp[1] } : null; }
+function quickBuy() {
+  const list = quickBuyAssets(); if (DEMO || !list.length) return openTxForm({ type: 'buy' }, null, true);
+  const st = { amt: '', id: list[0].id, date: todayStr() };
+  const chip = (a) => `<button type="button" class="qb-chip" data-qb-a="${esc(a.id)}" aria-pressed="${a.id === st.id}">${esc(a.ticker || a.name)}</button>`;
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
+  openModal(`<div class="panel-h"><h2>Record a buy</h2><button class="btn ghost" type="button" data-close>Close</button></div>
+  <div class="qb">
+    <div class="qb-q small muted">How much did you buy?</div>
+    <div class="qb-amt num" id="qbAmt" aria-live="polite">€0</div>
+    <div class="qb-chips" role="group" aria-label="Fund">${list.map(chip).join('')}</div>
+    <label class="qb-date small muted">Date <input type="date" id="qbDate" value="${esc(st.date)}" max="${esc(todayStr())}"></label>
+    <div class="qb-px small muted" id="qbPx"></div>
+    <div class="qb-pad" aria-label="Number pad">${keys.map((k) => `<button type="button" data-qb-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k}">${k}</button>`).join('')}</div>
+    <div class="err" id="qbErr"></div>
+    <button class="btn primary qb-go" type="button" id="qbGo" disabled>Record buy</button>
+    <button class="btn ghost qb-more" type="button" id="qbMore">More options: fees, exact quantity or another transaction</button>
+  </div>`, (m) => {
+    const a = () => assetById(st.id);
+    const upd = () => {
+      const v = parseNum(st.amt) || 0;
+      const [ip, dp] = st.amt.split('.'); $('#qbAmt').textContent = st.amt ? `€${ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${dp != null ? '.' + dp : ''}` : '€0';
+      const px = qbPrice(a(), st.date); const fx = a() && a().currency !== 'EUR';
+      $('#qbPx').innerHTML = fx ? 'This asset is quoted in another currency: the full form opens.' : px ? `${a().type === 'fund' ? 'NAV' : 'Last price'} on ${fdate(px.d, { year: undefined })}: ${money(px.v, a().currency, px.v >= 100 ? 2 : 4)}${v > 0 ? ` · ${numf(v / px.v, 4)} units` : ''}` : 'No price for that date: the full form opens.';
+      $('#qbGo').disabled = !(v > 0);
+      if (st.amt) m.dataset.dirty = '1'; else delete m.dataset.dirty;
+    };
+    const key = (k) => {
+      if (k === '⌫') st.amt = st.amt.slice(0, -1);
+      else if (k === '.') { if (!st.amt.includes('.')) st.amt = (st.amt || '0') + '.'; }
+      else { const [i, d] = st.amt.split('.'); if (d != null && d.length >= 2) return; if (d == null && i.length >= 7) return; st.amt = st.amt === '0' ? k : st.amt + k; }
+      upd();
+    };
+    // #modal outlives this sheet: drop the previous sheet's handlers, and do nothing once the sheet is gone
+    if (m._qbAbort) m._qbAbort.abort(); const ac = new AbortController(); m._qbAbort = ac;
+    m.addEventListener('click', (e) => { if (!m.querySelector('.qb')) return; const b = e.target.closest('[data-qb-k],[data-qb-a]'); if (!b) return; if (b.dataset.qbK) key(b.dataset.qbK); else { st.id = b.dataset.qbA; $$('[data-qb-a]', m).forEach((z) => z.setAttribute('aria-pressed', String(z === b))); upd(); } }, { signal: ac.signal });
+    m.addEventListener('keydown', (e) => { if (!m.querySelector('.qb') || e.target.matches('input')) return; if (/^[0-9]$/.test(e.key)) { key(e.key); e.preventDefault(); } else if (e.key === ',' || e.key === '.') { key('.'); e.preventDefault(); } else if (e.key === 'Backspace') { key('⌫'); e.preventDefault(); } else if (e.key === 'Enter' && !$('#qbGo').disabled) { $('#qbGo').click(); e.preventDefault(); } }, { signal: ac.signal });
+    $('#qbDate').addEventListener('change', (e) => { st.date = e.target.value || todayStr(); upd(); });
+    const full = () => { const v = parseNum(st.amt); const px = qbPrice(a(), st.date); delete m.dataset.dirty; closeModal(); openTxForm(Object.assign({ type: 'buy', assetId: st.id, date: st.date }, v > 0 ? { _amt: st.amt } : {}, px && a().currency === 'EUR' ? { price: String(px.v) } : {}), null, true); };
+    $('#qbMore').addEventListener('click', full);
+    $('#qbGo').addEventListener('click', async () => {
+      const v = parseNum(st.amt), fa = a(), px = qbPrice(fa, st.date), err = $('#qbErr'); err.textContent = '';
+      if (!(v > 0)) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(st.date) || st.date > todayStr()) { err.textContent = 'The date cannot be in the future.'; return; }
+      if (!fa || fa.currency !== 'EUR' || !px) return full();
+      const o = { type: 'buy', date: st.date, assetId: fa.id, qty: +(v / px.v).toFixed(8), price: px.v, fees: 0, note: '', created: new Date().toISOString() };
+      const id = uid(); const b = $('#qbGo'); b.disabled = true;
+      try {
+        await save('txs', id, o); delete m.dataset.dirty; closeModal();
+        toast(`Buy recorded: ${eur(v)} in ${fa.ticker || fa.name}.`, 7000, { label: 'Undo', fn: () => deleteTx(id) });
+      } catch (e) { b.disabled = false; err.textContent = e.code === 'invalid_argument' ? 'You do not have permission to save on this page.' : 'Could not save: ' + (e.message || e.code); }
+    });
+    upd();
+  });
+}

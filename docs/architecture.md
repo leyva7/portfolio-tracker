@@ -5,7 +5,7 @@
 The published app is a single file, `app.html`, with no local dependencies. It loads only two things from outside: Chart.js 4.4.1 from jsDelivr and the Manrope font from Google Fonts. The file is **generated**: the code lives in `src/`, and `build.js` concatenates it in this order:
 
 1. `head.html`
-2. One `<style>` block with `styles/` (base, header-nav, components, forms, tiles, mobile, polish, mobile-v21, calm-theme, sections)
+2. One `<style>` block with `styles/` (base, header-nav, components, forms, tiles, mobile, polish, mobile-v21, calm-theme, sections, inspired, wide)
 3. `body.html`, the static markup: sidebar, tabs, `#view`, modal and mobile navigation
 4. `<style id="anim">` with `motion.css`, then `js/motion.js`
 5. Chart.js (CDN)
@@ -19,7 +19,7 @@ The files in `js/app/` are **not modules**. They are pieces of a single immediat
 
 ```
 ┌──────────────────────────── app (IIFE) ───────────────────────────┐
-│ ui/      header, charts, mobile nav, events, theme, a11y           │
+│ ui/      header, charts, info sheets, mobile nav, events, a11y     │
 │ tabs/    one view per section and panel                            │
 │ modals/  forms, asset detail sheet, mobile sheets, recurring plans │
 │ import/  CSV / DeGiro / JSON and MyInvestor reconciliation         │

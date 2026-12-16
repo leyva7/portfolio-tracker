@@ -6,6 +6,7 @@ document.addEventListener('click', async (ev) => {
   if (t.matches('[data-close]')) return closeModal();
   if (t.matches('#tabs button')) { const was = ui.tab; ui.tab = t.dataset.tab; try { history.replaceState(null, '', '#' + ui.tab); } catch (e) {} render(); if (was !== ui.tab) window.scrollTo(0, 0); return; }
   if (t.dataset.toast) { ev.preventDefault(); toast(t.dataset.toast, 9000); return; }
+  if (t.dataset.info) { ev.preventDefault(); return openInfo(t.dataset.info); }
   if (t.dataset.goto) { ev.preventDefault(); if ($('#overlay') && !$('#overlay').hidden) closeModal(); ui.tab = t.dataset.goto; if (t.dataset.period) { ui.aPeriod = t.dataset.period; persistUI(); } try { history.replaceState(null, '', '#' + ui.tab); } catch (e) {} render(); window.scrollTo(0, 0); const to = t.dataset.to && $('#' + t.dataset.to); if (to) setTimeout(() => to.scrollIntoView({ block: 'start' }), 80); return; }
   if (t.dataset.p) { ui.period = t.dataset.p; persistUI(); render(); return; }
   if (t.dataset.aimode) { ui.aiMode = t.dataset.aimode; persistUI(); render(); return; }
@@ -25,7 +26,7 @@ document.addEventListener('click', async (ev) => {
   if (t.dataset.gotoTx) { ui.txf = { asset: t.dataset.gotoTx, type: '', year: '', q: '' }; ui.tab = 'transactions'; closeModal(); render(); window.scrollTo(0, 0); return; }
   if (t.dataset.bt) return bottomNav(t.dataset.bt);
   if (t.dataset.sheetTab) { closeModal(); ui.tab = t.dataset.sheetTab; try { history.replaceState(null, '', '#' + ui.tab); } catch (e) {} render(); window.scrollTo(0, 0); return; }
-  if (t.dataset.qtx) { closeModal(); return openTxForm({ type: t.dataset.qtx }, null, true); }
+  if (t.dataset.qtx) { closeModal(); if (t.dataset.qtx === 'buy' && matchMedia('(max-width:640px)').matches) return quickBuy(); return openTxForm({ type: t.dataset.qtx }, null, true); }
   if (t.dataset.editTx) { const x = S.txs[t.dataset.editTx]; if (x) openTxForm(x); else toast('The sample portfolio cannot be edited.'); return; }
   if (t.dataset.delTx) { if (DEMO) return toast('The sample portfolio cannot be edited.'); if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = delTxLabel(t.dataset.delTx); setTimeout(() => { if (t.isConnected) { t.dataset.armed = ''; t.textContent = 'Delete'; } }, 3000); return; } await deleteTx(t.dataset.delTx); return; }
   if (t.dataset.trashRestore) { t.disabled = true; return restoreTrash(t.dataset.trashRestore); }

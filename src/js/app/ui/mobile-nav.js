@@ -28,3 +28,19 @@ function foldPanels(v) {
   });
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-fold]'); if (!b) return; const P = foldGet(); P[b.dataset.fold] = b.getAttribute('aria-expanded') === 'true' ? 0 : 1; try { localStorage.setItem('portfolio-fold', JSON.stringify(P)); } catch (er) {} render(); const f = $(`[data-fold="${CSS.escape(b.dataset.fold)}"]`); if (f) f.focus({ preventScroll: true }); });
+/** iPhone: the Claude app's viewer can give the page a frame taller than what is visible (its own header pushes the frame down),
+ *  so a bar at bottom:0 ends up half hidden. When the frame is suspiciously close to the full screen height, lift the bar. */
+function navLift() {
+  let lift = 0;
+  try {
+    const ios = /iP(hone|od)/.test(navigator.userAgent);
+    const framed = window.self !== window.top;
+    if (ios && framed && innerWidth <= 640) {
+      const sh = innerHeight > innerWidth ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+      const chrome = sh - innerHeight; // status bar + the viewer's header, when the frame is sized right
+      lift = Math.max(0, Math.min(90, 116 - chrome));
+    }
+  } catch (e) { lift = 0; }
+  navLift.v = lift; document.documentElement.style.setProperty('--navlift', lift + 'px');
+}
+navLift(); addEventListener('resize', navLift);

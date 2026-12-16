@@ -1,0 +1,58 @@
+/* ===== Inspired (2026-12): ideas from finance apps — fund rows with sparkline, «i» sheets, hero chart, quick buy ===== */
+/* 2 · Fund rows: name + manager · weight | 90-day line | value + gain pill */
+.mrow.mrow-pos{grid-template-columns:minmax(0,1fr) 64px auto;gap:2px 12px}
+.spark.spark-pos{width:64px;height:28px;margin:0}
+.gpill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.gpill.gain{background:var(--gain-soft);color:var(--gain)}
+.gpill.loss{background:var(--loss-soft);color:var(--loss)}
+.gpill:not(.gain):not(.loss){background:var(--surface-2)}
+.mlist-pos .mrow .r2{margin-top:3px}
+@media (max-width:640px){span.only-mob{display:inline}}
+/* 3 · «i» buttons and their sheet */
+.ibtn{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;margin-left:6px;border:0;border-radius:50%;background:var(--surface-2);color:var(--muted);font:700 12px/1 var(--f-ui,inherit);vertical-align:2px;cursor:pointer;flex:none;position:relative}
+.ibtn::after{content:"";position:absolute;inset:-10px}
+.ibtn:hover{color:var(--ink)}
+.ibtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2 .ibtn{font-size:12px}
+.info-body p{margin:0 0 10px;font-size:15px;line-height:1.55}
+.info-body p:last-child{margin-bottom:0}
+.info-body .muted{font-size:13px}
+/* 1 · Home: the evolution chart sits right under the big figure; periods under the chart; scrub updates the figure */
+.evo-hero .panel-h{align-items:center}
+.evo-hero .legend{margin-top:-4px}
+.evo-hero canvas{touch-action:pan-y}
+.evo-per{display:flex;justify-content:center}
+.evo-per .seg{width:100%;max-width:420px}
+.evo-per .seg button{flex:1}
+body.scrubbing #heroValue{color:var(--accent)}
+@media (max-width:640px){.evo-hero #mainLegend .muted{display:none}}
+/* 5 · Quick buy: big amount, own number pad */
+.qb{display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center}
+.qb-amt{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.qb-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.qb-chip{border:0;border-radius:99px;padding:8px 14px;min-height:36px;background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:700}
+.qb-chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.qb-date{display:flex;align-items:center;justify-content:center;gap:8px}
+.qb-date input{width:auto;padding:4px 8px;font-size:16px}
+.qb-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.qb-pad button{border:0;background:transparent;color:var(--ink);font-size:22px;font-weight:500;min-height:52px;border-radius:12px}
+.qb-pad button:active{background:var(--surface-2)}
+.qb-go{padding:14px;font-size:15px;border-radius:14px}
+.qb-go:disabled{opacity:.45}
+.qb-more{font-size:13px}
+.qb-go{justify-content:center;text-align:center}
+/* 3 · On the phone, Claude's observations open one at a time (first one open) */
+details.ai-d>summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-height:44px;padding:0}
+details.ai-d>summary::-webkit-details-marker{display:none}
+details.ai-d>summary h3{margin:0}
+details.ai-d>summary::after{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+details.ai-d[open]>summary::after{transform:rotate(-135deg);margin-top:10px}
+details.ai-d>p{margin:6px 0 0}
+/* iPhone viewer whose frame is taller than the screen: the bar (and what sits above it) moves up by --navlift, set in mobile-nav.js */
+@media (max-width:640px){
+  .bnav{padding-bottom:calc(4px + var(--sab) + var(--navlift,0px))}
+  body{padding-bottom:calc(80px + var(--sab) + var(--navlift,0px))}
+  .toast{bottom:calc(80px + var(--sab) + var(--navlift,0px))}
+  .modal{padding-bottom:calc(14px + var(--sab) + var(--navlift,0px));max-height:calc(94dvh - var(--navlift,0px))}
+  .modal .form-actions{bottom:calc(-14px - var(--sab) - var(--navlift,0px))}
+}

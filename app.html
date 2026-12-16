@@ -924,6 +924,88 @@ h2 .since{margin-left:4px}
 #modal .panel-h>[data-close]{flex:0 0 auto}
 .lots-more summary{cursor:pointer;color:var(--accent);font-weight:600}
 @media (min-width:1024px){.postbl .asset-cell .nm{max-width:190px;white-space:normal;overflow:visible;text-overflow:clip}}
+/* ===== Inspired (2026-12): ideas from finance apps — fund rows with sparkline, «i» sheets, hero chart, quick buy ===== */
+/* 2 · Fund rows: name + manager · weight | 90-day line | value + gain pill */
+.mrow.mrow-pos{grid-template-columns:minmax(0,1fr) 64px auto;gap:2px 12px}
+.spark.spark-pos{width:64px;height:28px;margin:0}
+.gpill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.gpill.gain{background:var(--gain-soft);color:var(--gain)}
+.gpill.loss{background:var(--loss-soft);color:var(--loss)}
+.gpill:not(.gain):not(.loss){background:var(--surface-2)}
+.mlist-pos .mrow .r2{margin-top:3px}
+@media (max-width:640px){span.only-mob{display:inline}}
+/* 3 · «i» buttons and their sheet */
+.ibtn{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;margin-left:6px;border:0;border-radius:50%;background:var(--surface-2);color:var(--muted);font:700 12px/1 var(--f-ui,inherit);vertical-align:2px;cursor:pointer;flex:none;position:relative}
+.ibtn::after{content:"";position:absolute;inset:-10px}
+.ibtn:hover{color:var(--ink)}
+.ibtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2 .ibtn{font-size:12px}
+.info-body p{margin:0 0 10px;font-size:15px;line-height:1.55}
+.info-body p:last-child{margin-bottom:0}
+.info-body .muted{font-size:13px}
+/* 1 · Home: the evolution chart sits right under the big figure; periods under the chart; scrub updates the figure */
+.evo-hero .panel-h{align-items:center}
+.evo-hero .legend{margin-top:-4px}
+.evo-hero canvas{touch-action:pan-y}
+.evo-per{display:flex;justify-content:center}
+.evo-per .seg{width:100%;max-width:420px}
+.evo-per .seg button{flex:1}
+body.scrubbing #heroValue{color:var(--accent)}
+@media (max-width:640px){.evo-hero #mainLegend .muted{display:none}}
+/* 5 · Quick buy: big amount, own number pad */
+.qb{display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center}
+.qb-amt{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.qb-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.qb-chip{border:0;border-radius:99px;padding:8px 14px;min-height:36px;background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:700}
+.qb-chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.qb-date{display:flex;align-items:center;justify-content:center;gap:8px}
+.qb-date input{width:auto;padding:4px 8px;font-size:16px}
+.qb-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.qb-pad button{border:0;background:transparent;color:var(--ink);font-size:22px;font-weight:500;min-height:52px;border-radius:12px}
+.qb-pad button:active{background:var(--surface-2)}
+.qb-go{padding:14px;font-size:15px;border-radius:14px}
+.qb-go:disabled{opacity:.45}
+.qb-more{font-size:13px}
+.qb-go{justify-content:center;text-align:center}
+/* 3 · On the phone, Claude's observations open one at a time (first one open) */
+details.ai-d>summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-height:44px;padding:0}
+details.ai-d>summary::-webkit-details-marker{display:none}
+details.ai-d>summary h3{margin:0}
+details.ai-d>summary::after{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+details.ai-d[open]>summary::after{transform:rotate(-135deg);margin-top:10px}
+details.ai-d>p{margin:6px 0 0}
+/* iPhone viewer whose frame is taller than the screen: the bar (and what sits above it) moves up by --navlift, set in mobile-nav.js */
+@media (max-width:640px){
+  .bnav{padding-bottom:calc(4px + var(--sab) + var(--navlift,0px))}
+  body{padding-bottom:calc(80px + var(--sab) + var(--navlift,0px))}
+  .toast{bottom:calc(80px + var(--sab) + var(--navlift,0px))}
+  .modal{padding-bottom:calc(14px + var(--sab) + var(--navlift,0px));max-height:calc(94dvh - var(--navlift,0px))}
+  .modal .form-actions{bottom:calc(-14px - var(--sab) - var(--navlift,0px))}
+}
+/* ---------- Wide screens (≥1800px): use the full width with the same panels, rearranged ----------
+   Below this width nothing here applies. Pure CSS: the markup and its order (mobile, keyboard, screen readers) stay the same. */
+@media (min-width:1800px){
+  .wrap{max-width:2240px}
+  /* Home: the evolution chart on the left, the rest stacked on the right */
+  #view:has(#cMain){display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:repeat(6,auto);align-items:start}
+  #view:has(#cMain)>*{grid-column:2}
+  #view:has(#cMain)>.g-2e{display:contents}
+  #view:has(#cMain)>section:has(#cMain){grid-column:1;grid-row:1/7}
+  #view:has(#cMain) .chart.tall{height:520px}
+  .m-enter>.g-2e>*{animation:mIn .42s cubic-bezier(.2,.75,.25,1) backwards;animation-delay:calc(var(--mi,0)*45ms)}
+  /* Portfolio: Allocation, Cash and Transactions side by side */
+  .g-2e:has(>#repPanel){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g-2e:has(>#repPanel)>.col-stack{display:contents}
+  /* Analysis: "Against the index" and "Month by month" side by side */
+  #view:has(>#idxPanel):has(>#monthPanel){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #view:has(>#idxPanel):has(>#monthPanel)>*{grid-column:1/-1}
+  #view:has(>#idxPanel):has(>#monthPanel)>:is(#idxPanel,#monthPanel){grid-column:auto}
+  /* Plan: projection on the left, contributions, goal and emergency fund on the right */
+  #view:has(>#pjTiles):has(#aportPanel){display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}
+  #view:has(>#pjTiles):has(#aportPanel)>*{grid-column:1/-1}
+  #view:has(>#pjTiles):has(#aportPanel)>:is(#pjTiles,section:nth-child(2)){grid-column:1}
+  #view:has(>#pjTiles):has(#aportPanel)>.g-2e:has(#aportPanel){grid-column:2;grid-row:1/3;grid-template-columns:minmax(0,1fr)}
+}
 </style>
 
 <div class="wrap">
@@ -2233,6 +2315,18 @@ function mkDonut(canvas, labels, values, colors) {
   charts.push(ch); return ch;
 }
 
+/* ---------- «i» buttons: the long explanations live in a sheet, not inside the cards ---------- */
+const INFO = {};
+/** A small «i» button that opens `html` in a sheet titled `title`. The key is a hash of the content, so re-renders reuse it. */
+function ib(title, html) {
+  let h = 0; const s = title + '|' + html; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  const k = 'i' + (h >>> 0).toString(36); INFO[k] = { title, html };
+  return `<button type="button" class="ibtn" data-info="${k}" aria-label="More information: ${esc(title)}" title="More information">i</button>`;
+}
+function openInfo(k) {
+  const x = INFO[k]; if (!x) return;
+  openModal(`<div class="panel-h"><h2>${esc(x.title)}</h2><button class="btn ghost" type="button" data-close>Close</button></div><div class="info-body">${x.html}</div>`);
+}
 /* ================= Period helpers ================= */
 const PERIODS = [['1M', '1M'], ['3M', '3M'], ['YTD', 'YTD'], ['1A', '1Y'], ['3A', '3Y'], ['MAX', 'Max']];
 function periodFrom(p) {
@@ -2246,6 +2340,8 @@ function periodSeg(cur, attr) { const off = (k) => k !== 'MAX' && !periodFrom(k)
 function sliceFrom(from) { const S2 = res.series; if (!from) return { base: null, pts: S2 }; const i = S2.findIndex((p) => p.date >= from); return { base: i > 0 ? S2[i - 1] : null, pts: i < 0 ? [] : S2.slice(i), i0: i }; }
 
 /* ================= Render: header & banners ================= */
+/** «Total result since …: X on what you hold and Y from sales» — now inside the hero's «i» sheet. */
+function heroBreak(t) { return `Total result since ${fdate(t.firstDate)}${(() => { const u = res.positions.filter((p) => p.open).reduce((s, p) => s + (p.unrealized || 0), 0), rest = t.pnl - u; const ci = cashList().flatMap((c) => cashMoves(c)).filter((m) => m.t === 'interest').reduce((s, m) => s + (+m.a || 0), 0); const parts = [`${eurS(u, 0)} on what you hold`].concat(Math.abs(rest) >= 1 ? [`${eurS(rest, 0)} from sales and income`] : [], ci >= 1 ? [`${eurS(ci, 0)} of interest on cash`] : []); return parts.length > 1 ? `: ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : ''; })()}`; }
 function renderHeader() {
   const t = res && res.totals;
   const P = patrimony();
@@ -2255,10 +2351,10 @@ function renderHeader() {
   const ls = t ? lastSession() : null;
   if (ls) { const flat = ls.rows.every((r) => Math.abs(r.chg) < 0.005); day.className = 'pill ' + (flat ? 'flat' : cls(ls.chg)); day.textContent = flat ? `no change · prices from ${sdate(ls.date)}` : `${eurS(ls.chg, 0)} · ${pctS(P.total - ls.chg > 0 ? ls.chg / (P.total - ls.chg) : ls.pct)} · prices from ${sdate(ls.date)}`; day.title = `Change in each asset's last session (latest close against the previous one), over your whole net worth. Over what is invested: ${pctS(ls.pct)}`; day.hidden = false; } else day.hidden = true;
   const hr = $('#heroRes'); const dbWait = DEMO && (dbState === 'pending' || (dbState === 'ready' && !Object.values(loaded).every(Boolean)));
-  if (hr) { const on = !!(t && t.firstDate && !dbWait && ok(t.twr)); hr.hidden = !on; const ciT = cashList().flatMap((c) => cashMoves(c)).filter((m) => m.t === 'interest').reduce((q, m) => q + (+m.a || 0), 0); if (on) hr.innerHTML = `<span class="pill ${cls(t.pnl + ciT) || 'flat'}" title="Total result, including interest on cash">${eurS(t.pnl + ciT, 0)}</span> <span class="hr-twr" title="Return of your strategy (TWR) since ${fdate(t.firstDate)}, without the effect of when you invested">return <span class="${cls(t.twr)}">${pctS(t.twr, 1)}</span> since ${fdate(t.firstDate, { day: undefined })}${ok(t.twrAnn) && Date.parse(res.totals.today) - Date.parse(t.firstDate) > 400 * 864e5 ? ` <span class="hr-ann">(≈ ${pctS(t.twrAnn, 0)} a year)</span>` : ''}</span>`; }
+  if (hr) { const on = !!(t && t.firstDate && !dbWait && ok(t.twr)); hr.hidden = !on; const ciT = cashList().flatMap((c) => cashMoves(c)).filter((m) => m.t === 'interest').reduce((q, m) => q + (+m.a || 0), 0); if (on) hr.innerHTML = `<span class="pill ${cls(t.pnl + ciT) || 'flat'}" title="Total result, including interest on cash">${eurS(t.pnl + ciT, 0)}</span> <span class="hr-twr" title="Return of your strategy (TWR) since ${fdate(t.firstDate)}, without the effect of when you invested">return <span class="${cls(t.twr)}">${pctS(t.twr, 1)}</span> since ${fdate(t.firstDate, { day: undefined })}${ok(t.twrAnn) && Date.parse(res.totals.today) - Date.parse(t.firstDate) > 400 * 864e5 ? ` <span class="hr-ann">(≈ ${pctS(t.twrAnn, 0)} a year)</span>` : ''}${ib('Your result', `<p>${heroBreak(t)}.</p><p>The return is your strategy's (TWR) since ${fdate(t.firstDate)}: it does not change when you add money or sell.</p><p>The pill below is the change in each fund's last session over your whole net worth.</p>`)}</span>`; }
   document.body.dataset.tab = ui.tab; const hp = $('#heroPnl'); if (hp) { const ciH = t ? cashList().flatMap((c) => cashMoves(c)).filter((m) => m.t === 'interest').reduce((q, m) => q + (+m.a || 0), 0) : 0; hp.className = 'num ' + cls(t && t.pnl + ciH); hp.textContent = t && t.firstDate ? eurS(t.pnl + ciH, 0) : ''; }
   { const inv = Math.max(0, P.inv || 0), cash = Math.max(0, P.cash || 0), sum = inv + cash;
-    $('#heroSub').innerHTML = t && t.firstDate ? `<span class="hs-from">Total result since ${fdate(t.firstDate)}${(() => { const u = res.positions.filter((p) => p.open).reduce((s, p) => s + (p.unrealized || 0), 0), rest = t.pnl - u; const ci = cashList().flatMap((c) => cashMoves(c)).filter((m) => m.t === 'interest').reduce((s, m) => s + (+m.a || 0), 0); const parts = [`${eurS(u, 0)} on what you hold`].concat(Math.abs(rest) >= 1 ? [`${eurS(rest, 0)} from sales and income`] : [], ci >= 1 ? [`${eurS(ci, 0)} of interest on cash`] : []); return parts.length > 1 ? `: ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : ''; })()}</span><div class="hs-alloc">${sum > 0 ? `<div class="hs-bar" aria-hidden="true"><i style="flex:${(inv / sum).toFixed(4)} 1 0"></i><i style="flex:${(cash / sum).toFixed(4)} 1 0"></i></div>` : ''}<div class="hs-lg"><span><i class="hs-dot"></i>Investments <b class="num">${eur(P.inv, 0)}</b></span><span><i class="hs-dot c"></i>Cash <b class="num">${eur(P.cash, 0)}</b></span></div></div>` : ''; }
+    $('#heroSub').innerHTML = t && t.firstDate ? `<div class="hs-alloc">${sum > 0 ? `<div class="hs-bar" aria-hidden="true"><i style="flex:${(inv / sum).toFixed(4)} 1 0"></i><i style="flex:${(cash / sum).toFixed(4)} 1 0"></i></div>` : ''}<div class="hs-lg"><span><i class="hs-dot"></i>Investments <b class="num">${eur(P.inv, 0)}</b></span><span><i class="hs-dot c"></i>Cash <b class="num">${eur(P.cash, 0)}</b></span></div></div>` : ''; }
   $('#brandLine').textContent = DEMO ? 'Sample net worth' : 'Total net worth';
   { const g = TAB_GROUP[ui.tab] || ui.tab, name = { home: 'Home', portfolio: 'Portfolio', cash: 'Cash', analysis: 'Analysis', transactions: 'Transactions', plan: 'Plan', taxes: 'Taxes', settings: 'Settings' }[ui.tab] || '';
     $('#sideName').textContent = DEMO ? 'Sample portfolio' : (S.settings && S.settings.displayName ? `${S.settings.displayName}'s portfolio` : 'My portfolio');
@@ -2611,7 +2707,7 @@ function moveBreakdown() {
       ${row('Money in or out', ext, 'deposits, withdrawals and buys with outside money')}
       <div class="stat"><span class="k"><b>Change in net worth</b><small>${k[0] === 'S' ? `week of ${fdate(E.addDays(from, 1), { year: undefined })}` : `since ${fdate(from)}`}</small></span><span class="v num ${cls(dP)}"><b>${eurS(dP, 0)}</b></span></div>${k[0] === 'S' && today < res.totals.today ? (() => { const after = Object.values(S.txs).filter((x) => x.date > today && ['buy', 'sell'].includes(x.type)).map((x) => `${x.type === 'buy' ? 'buy' : 'sale'} ${esc(assetById(x.assetId)?.ticker || '')} ${eur(Math.abs((res.txEUR[x.id] || {}).eur || 0), 0)}`).concat(cashList().flatMap((c) => cashMoves(c)).filter((m) => m.d > today && m.t !== 'open' && !/^sale\b/i.test(m.n || '')).map((m) => `${m.t === 'interest' ? 'interest' : m.a >= 0 ? 'deposit' : 'withdrawal'} ${eurS(m.a, 0)}`)); return after.length ? `<p class="small muted" style="margin:8px 0 0">Recorded after the close of ${fdate(today, { year: undefined })}: ${after.join(' · ')}. It counts in the following week.</p>` : ''; })() : ''}
     </div>
-    ${sold > 0.5 || bought > 0.5 ? `<p class="small muted" style="margin:8px 0 0">${sold > 0.5 ? `You sold <b class="num">${eur(sold, 0)}</b>` : ''}${sold > 0.5 && bought > 0.5 ? ' and ' : ''}${bought > 0.5 ? `${sold > 0.5 ? 'bought' : 'You bought'} <b class="num">${eur(bought, 0)}</b>` : ''}. Moving money between sales, Cash and buys does not change net worth; only money coming in from outside counts.</p>` : ''}
+    ${sold > 0.5 || bought > 0.5 ? `<p class="small muted" style="margin:8px 0 0">${sold > 0.5 ? `You sold <b class="num">${eur(sold, 0)}</b>` : ''}${sold > 0.5 && bought > 0.5 ? ' and ' : ''}${bought > 0.5 ? `${sold > 0.5 ? 'bought' : 'You bought'} <b class="num">${eur(bought, 0)}</b>` : ''}.${ib('Buys and sales', '<p>Moving money between sales, Cash and buys does not change net worth; only money coming in from outside counts.</p>')}</p>` : ''}
   </section>`;
 }
 vSummary.after = function () {
@@ -2620,10 +2716,10 @@ vSummary.after = function () {
   let foot = '';
   const cash = pts.map((p) => cashAt(p.date));
   const C = chartBase(); if (!C) return;
-  if (evoView() === 'class') evoByType(pts, cash); else evoTotal(pts, cash);
+  const evoCh = evoView() === 'class' ? evoByType(pts, cash) : evoTotal(pts, cash); heroScrub(evoCh, pts, cash);
   const last = pts[pts.length - 1], b = base || { pnl: 0 };
   const firstCash = cashList().map((c) => (cashPts(c)[0] || [])[0]).filter(Boolean).sort()[0];
-  foot = (firstCash && firstCash > (pts[0] || {}).date ? `Cash counts from when you recorded it (${fdate(firstCash)}). ` : '') + `In the period your investments gained <b class="${cls(last.pnl - b.pnl)} num">${eurS(last.pnl - b.pnl, 0)}</b>. ` + (evoView() === 'class' ? 'Each band is an asset class, from less to more risk going up; the top edge is your total net worth.' : 'The band between the two lines is what you have gained or lost on top of what you put in. Selling does not change net worth: the money moves to cash.');
+  foot = `In the period your investments gained <b class="${cls(last.pnl - b.pnl)} num">${eurS(last.pnl - b.pnl, 0)}</b>.` + ib('How to read the chart', `<p>${evoView() === 'class' ? 'Each band is an asset class, from less to more risk going up; the top edge is your total net worth.' : 'The solid line is your net worth (investments + cash) and the dashed one is the money you have put in. The band between them is what you have gained or lost on top of what you put in.'}</p><p>Selling does not change net worth: the money moves to cash.</p>${firstCash && firstCash > (pts[0] || {}).date ? `<p>Cash counts from when you recorded it (${fdate(firstCash)}).</p>` : ''}<p class="muted">Slide your finger (or move the mouse) over the chart to see each day's net worth up top, in the big figure.</p>`);
   $('#mainFoot').innerHTML = foot;
   const al = classAlloc();
   donutLegend(mkDonut($('#cAlloc'), al.map((a) => a.label), al.map((a) => a.value), al.map((a) => a.color)), $('.alloc-list'));
@@ -2682,6 +2778,24 @@ function donutLegend(ch, ul) {
   ul.addEventListener('click', (e) => { const li = e.target.closest('li[data-di]'); if (!li || e.pointerType === 'mouse') return; if (fT) { fT = 0; return; } hl(cur === +li.dataset.di ? null : +li.dataset.di); });
 }
 
+
+/** Yahoo-style scrub: while the finger (or mouse) moves over the evolution chart, the big hero figure shows that day's net worth. */
+function heroScrub(ch, pts, cash) {
+  const cv = ch && ch.canvas, hv = $('#heroValue'), hd = $('#heroDay'); if (!cv || !hv || !pts.length) return;
+  let saved = null;
+  const show = (ev) => {
+    const el = ch.getElementsAtEventForMode(ev, 'index', { intersect: false }, false); if (!el.length) return;
+    const i = el[0].index, p = pts[i]; if (!p) return;
+    if (!saved) saved = { v: hv.textContent, d: hd.textContent, dc: hd.className, dh: hd.hidden };
+    const tot = p.value + cash[i], inv = p.invested + cash[i];
+    hv.textContent = eur(tot); hd.hidden = false; hd.className = 'pill ' + (cls(tot - inv) || 'flat');
+    hd.textContent = `${fdate(p.date)} · ${tot - inv >= 0 ? 'gained' : 'lost'} ${eurS(tot - inv, 0)}`;
+    document.body.classList.add('scrubbing');
+  };
+  const back = () => { if (!saved) return; hv.textContent = saved.v; hd.textContent = saved.d; hd.className = saved.dc; hd.hidden = saved.dh; saved = null; document.body.classList.remove('scrubbing'); };
+  cv.addEventListener('pointermove', show); cv.addEventListener('pointerdown', show);
+  cv.addEventListener('pointerleave', back); cv.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') back(); }); cv.addEventListener('pointercancel', back);
+}
 /* ---------- Efectivo ---------- */
 function vCash() {
   const list = cashList(); const tot = cashTotal(); const P = patrimony(); const r = cashRate();
@@ -2828,7 +2942,7 @@ function aiPanel() {
   if (ui.aiMode === 'analyst') return `<section class="panel" id="aiPanel"><div class="panel-h"><h2>Claude's analysis</h2>${aiModeSeg()}</div>${analystView()}</section>`;
   return `<section class="panel" id="aiPanel"><div class="panel-h"><h2>Claude's analysis</h2><div class="toolbar">${aiModeSeg()}${ai && ai.date ? `<span class="small muted">${new Date(ai.date).toLocaleString(L, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}<button class="btn primary" type="button" data-act="ai-insights" ${sampleFn ? '' : 'disabled title="Not available in this view"'}>${ai && ai.items ? 'Analyse again' : 'Analyse my portfolio'}</button></div></div>
     ${ai && ai.items && ai.date && (Date.now() - new Date(ai.date)) / 864e5 > 14 ? `<p class="small muted ai-old" style="margin:0 0 10px">It is ${Math.floor((Date.now() - new Date(ai.date)) / 864e5)} days old: it may not match today's figures. Press "Analyse again" to bring it up to date.</p>` : ''}
-    <div id="aiBox" class="ins-grid${ai && ai.items ? ' masonry' : ''}">${ai && ai.items ? ai.items.map((i) => insightCard({ tone: i.tone || 'info', title: esc(i.title), text: esc(i.text) })).join('') : '<p class="muted">No analysis yet.</p>'}</div>
+    <div id="aiBox" class="ins-grid${ai && ai.items ? ' masonry' : ''}">${ai && ai.items ? ai.items.map((i, k) => (window.innerWidth < 640 ? `<details class="ins ai-d ${esc(i.tone || 'info')}"${k ? '' : ' open'}><summary><h3>${esc(i.title)}</h3></summary><p>${esc(i.text)}</p></details>` : insightCard({ tone: i.tone || 'info', title: esc(i.title), text: esc(i.text) }))).join('') : '<p class="muted">No analysis yet.</p>'}</div>
     <p class="note">${ai && ai.angles ? `Angles: ${ai.angles.map((a) => esc(a.split(':')[0])).join(' · ')}. ` : ''}Generated by AI from your data; it is not financial advice.</p>
   </section>`;
 }
@@ -2974,12 +3088,20 @@ function priceSub(p) {
   const lag = bizLag(p.priceDate);
   return fdate(p.priceDate, { year: undefined }) + (lag > 2 ? ` <span class="chip warn" title="Last price from ${lag} business days ago">${lag} bus. d</span>` : '') + (tx ? `<span class="pown" title="It is the price of your ${tx.type === 'sell' ? 'sale' : 'buy'}, not a market close" aria-label="price of your ${tx.type === 'sell' ? 'sale' : 'buy'}">*</span>` : '');
 }
-/** 30-day mini line of an asset's closes, in its colour. */
-function spark(id) {
-  const from = E.addDays(todayStr(), -30), pts = histPts(id).filter((z) => z[0] >= from && ok(+z[1])); if (pts.length < 3) return '';
-  const ys = pts.map((z) => +z[1]), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
-  const d = ys.map((y, k) => `${(k / (ys.length - 1) * 46).toFixed(1)},${(14 - (y - lo) / span * 12).toFixed(1)}`).join(' ');
-  return `<svg class="spark" viewBox="0 0 46 16" aria-hidden="true"><polyline points="${d}" fill="none" stroke="${acolor(id)}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+/** Mini line of an asset's closes (30 days by default), in its colour; `o.sign` colours it by the period's sign instead. */
+function spark(id, o) {
+  o = o || {}; const W = o.w || 46, Hh = o.h || 16;
+  const from = E.addDays(todayStr(), -(o.days || 30)), pts = histPts(id).filter((z) => z[0] >= from && ok(+z[1])); if (pts.length < 3) return '';
+  const st = o.sign ? Math.ceil(pts.length / 32) : 1; const ys = pts.filter((z, k) => k % st === 0 || k === pts.length - 1).map((z) => +z[1]), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+  const d = ys.map((y, k) => `${(k / (ys.length - 1) * W).toFixed(1)},${(Hh - 2 - (y - lo) / span * (Hh - 4)).toFixed(1)}`).join(' ');
+  const col = o.sign ? (ys[ys.length - 1] >= ys[0] ? 'var(--gain)' : 'var(--loss)') : acolor(id);
+  const t = o.sign ? ` role="img" aria-label="${o.days || 30} days: ${pctS(ys[ys.length - 1] / ys[0] - 1, 1)}"` : ' aria-hidden="true"';
+  return `<svg class="spark${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${W} ${Hh}"${t}><polyline points="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+/** Short second line of a position row: the fund's manager (first word of its name) or the asset's name, plus its weight. */
+function posSub(p) {
+  const n = String(p.asset.name || ''); const who = p.asset.type === 'fund' ? n.split(/\s+/)[0] : n;
+  return esc(who) + (p.open && p.weight > 0 ? ` · ${pct(p.weight, 0)}` : '');
 }
 function vPositions() {
   if (!res || !res.positions.length) return emptyState('There are no positions yet. Record a buy in Transactions.');
@@ -3004,21 +3126,21 @@ function vPositions() {
   </tr>`).join('');
   const kv = (k, v, c) => `<div><span>${k}</span><span class="${c || ''}">${v}</span></div>`;
   const lsM = Object.fromEntries(((lastSession() || {}).rows || []).map((r) => [r.assetId, r])); const mvT = moversTable();
-  const mob = `<div class="mlist">${rows.map((p, i) => `<details class="mcard"><summary><div class="mrow"><div><div class="l1"><span class="sw" style="background:${acolor(p.assetId)}"></span><span class="tk">${esc(p.asset.ticker || p.asset.name)}</span>${p.open ? spark(p.assetId) : ' <span class="chip">closed</span>'}</div><div class="l2">${esc(p.asset.name || '')}</div></div><div><div class="r1"${p.open ? ` data-fv="m:${esc(p.assetId)}" data-fn="${p.value}"` : ''}>${p.open ? eur(p.value, 0) : eurS(p.totalReturn, 0)}</div><div class="r2 ${cls(p.open ? p.unrealized : p.totalReturn)}${p.open ? ' noarr' : ''}">${p.open ? `<span class="${cls(p.unrealized)}">${eurS(p.unrealized, 0)}</span> · ${pctS(p.unrealizedPct, 1)}` : 'result'}</div></div></div>${p.open && p.weight > 0 ? `<div class="mw" aria-hidden="true"><span style="--mj:${Math.min(i, 10)};width:${(p.weight * 100).toFixed(1)}%;background:${acolor(p.assetId)}"></span></div>` : ''}</summary>
-    <div class="mc-body"><div class="mc-grid">${p.open ? kv('Quantity', qn(p.qty, 4)) + kv('Price', money(p.price, p.asset.currency)) + kv('Price date', p.priceDate ? priceSub(p) : '—') + kv('Average cost', eur(p.avgCost)) + kv('Invested', eur(p.costBasis, 0)) + kv('Weight', pct(p.weight, 1)) + kv('Last session', lsM[p.assetId] ? `${pctS(lsM[p.assetId].pct)} · ${sdate(lsM[p.assetId].date)}` : '—', lsM[p.assetId] ? cls(lsM[p.assetId].pct) : '') : ''}${kv('Realized', Math.abs(p.realized) > 0.004 ? eurS(p.realized, 0) : '—', cls(p.realized))}${kv('Income', p.dividends > 0.004 ? eur(p.dividends, 0) : '—')}${kv('IRR', pctS(p.xirr, 1), cls(p.xirr))}</div>
+  const mob = `<div class="mlist mlist-pos">${rows.map((p, i) => `<details class="mcard"><summary><div class="mrow mrow-pos"><div><div class="l1"><span class="sw" style="background:${acolor(p.assetId)}"></span><span class="tk">${esc(p.asset.ticker || p.asset.name)}</span>${p.open ? '' : ' <span class="chip">closed</span>'}</div><div class="l2">${posSub(p)}</div></div>${p.open ? spark(p.assetId, { days: 90, w: 64, h: 28, sign: true, cls: 'spark-pos' }) || '<span></span>' : '<span></span>'}<div><div class="r1"${p.open ? ` data-fv="m:${esc(p.assetId)}" data-fn="${p.value}"` : ''}>${p.open ? eur(p.value, 0) : eurS(p.totalReturn, 0)}</div><div class="r2">${p.open ? `<span class="gpill ${cls(p.unrealized)} noarr">${pctS(p.unrealizedPct, 1)}</span>` : '<span class="muted">result</span>'}</div></div></div></summary>
+    <div class="mc-body"><div class="mc-grid">${p.open ? kv('Quantity', qn(p.qty, 4)) + kv('Price', money(p.price, p.asset.currency)) + kv('Price date', p.priceDate ? priceSub(p) : '—') + kv('Unrealized', eurS(p.unrealized, 0), cls(p.unrealized)) + kv('Average cost', eur(p.avgCost)) + kv('Invested', eur(p.costBasis, 0)) + kv('Weight', pct(p.weight, 1)) + kv('Last session', lsM[p.assetId] ? `${pctS(lsM[p.assetId].pct)} · ${sdate(lsM[p.assetId].date)}` : '—', lsM[p.assetId] ? cls(lsM[p.assetId].pct) : '') : ''}${kv('Realized', Math.abs(p.realized) > 0.004 ? eurS(p.realized, 0) : '—', cls(p.realized))}${kv('Income', p.dividends > 0.004 ? eur(p.dividends, 0) : '—')}${kv('IRR', pctS(p.xirr, 1), cls(p.xirr))}</div>
     <div class="rowact">${p.open ? `<button class="btn small primary" type="button" data-trade="${esc(p.assetId)}">Trade</button>` : ''}${p.asset.src === 'manual' || p.asset.type === 'fund' ? `<button class="btn small" type="button" data-price="${esc(p.assetId)}">Price</button>` : ''}<button class="btn small" type="button" data-adetail="${esc(p.assetId)}">Details</button><button class="btn small" type="button" data-goto-tx="${esc(p.assetId)}">See transactions</button></div></div></details>`).join('')}
     <div class="mtotal"><span>Total</span><span class="num">${eur(t.value, 0)} · <span class="${cls(t.unrealized)}">${eurS(t.unrealized, 0)}</span></span></div></div>`;
   const reb = res.rebalance.length ? rebalancePanel() : `<section class="panel"><h2>Rebalancing</h2><p class="note">No target weights. Set them in <a href="#settings" data-goto="settings">Settings</a>.</p></section>`;
   const posMain = `
   <section class="panel">
-    <div class="panel-h"><div><h2>Investments</h2><span class="small muted">${res.positions.filter((p) => p.open).length} open · ${eur(t.value, 0)} · <span class="${cls(t.unrealized)}">${eurS(t.unrealized, 0)}</span></span></div><label class="small muted"><input type="checkbox" id="chkClosed" ${ui.showClosed ? 'checked' : ''}> Show closed (${closedN})</label></div>
+    <div class="panel-h"><div><h2>Investments</h2><span class="small muted">${res.positions.filter((p) => p.open).length} open<span class="only-mob"> · line: 3 months</span> · ${eur(t.value, 0)} · <span class="${cls(t.unrealized)}">${eurS(t.unrealized, 0)}</span></span></div><label class="small muted"><input type="checkbox" id="chkClosed" ${ui.showClosed ? 'checked' : ''}> Show closed (${closedN})</label></div>
     ${mob}<div class="tbl-wrap only-desk"><table class="postbl${t.dividends > 0.004 ? '' : ' nodiv'}">
       <thead><tr>${POSCOLS.map(([k, l, n]) => { const ar = (kk) => (ui.sort.key === kk ? `<span aria-hidden="true">${ui.sort.dir > 0 ? ' ↑' : ' ↓'}</span>` : ''); const as = (...kk) => (kk.includes(ui.sort.key) ? ` aria-sort="${ui.sort.dir > 0 ? 'ascending' : 'descending'}"` : ''); return k === 'unrealized' ? `<th class="n"${as('unrealized', 'unrealizedPct')}><button type="button" class="thsort" data-sort="unrealized">Unrealized €${ar('unrealized')}</button> · <button type="button" class="thsort" data-sort="unrealizedPct" aria-label="Unrealized %">%${ar('unrealizedPct')}</button></th>` : `<th class="${n ? 'n' : ''}"${as(k)}><button type="button" class="thsort" data-sort="${k}">${l}${ar(k)}</button></th>`; }).join('')}<th><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>${body}</tbody>
       <tfoot><tr><td>Total</td><td></td><td></td><td></td><td class="n">${eur(t.costBasis)}</td><td class="n">${eur(t.value)}</td><td class="n">100 %</td><td class="n ${cls(t.unrealized)}">${eurS(t.unrealized)}<div class="small">${pctS(t.costBasis ? t.unrealized / t.costBasis : null)}</div></td><td class="n ${cls(t.realized)}">${eurS(t.realized)}${!ui.showClosed && closedN ? '<div class="small muted">includes closed</div>' : ''}</td><td class="n">${eur(t.dividends)}</td><td class="n ${cls(t.xirr)}">${pctS(t.xirr, 1)}</td><td></td></tr></tfoot>
     </table></div>
-    ${(() => { const st = rows.filter((p) => p.open && p.priceDate && bizLag(p.priceDate) > 2); return st.length ? `<p class="note"><span class="chip warn">stale price</span> ${st.map((p) => esc(p.asset.ticker || p.asset.name)).join(', ')}: its last price is more than 2 business days old; the value may not reflect the market.</p>` : ''; })()}
-    <div class="pos-foot"><p class="note" style="margin:0">FIFO, fees included in cost. Tap a fund to see its details.${res.positions.some((p) => p.open && /pown/.test(priceSub(p))) ? ' <span class="pown">*</span> Price of your buy: that fund has no close for that day yet.' : ''}</p>${res.positions.some((p) => p.open && p.value > 0) && !DEMO ? '<button class="btn small" type="button" data-act="sell-sim">How much is left if I sell?</button>' : ''}</div>
+    ${(() => { const st = rows.filter((p) => p.open && p.priceDate && bizLag(p.priceDate) > 2); return st.length ? `<p class="note"><span class="chip warn">stale price</span> ${st.map((p) => esc(p.asset.ticker || p.asset.name)).join(', ')}${ib('Stale price', '<p>Its last price is more than 2 business days old: the value may not reflect the market.</p>')}</p>` : ''; })()}
+    <div class="pos-foot"><p class="note" style="margin:0">Tap a fund to see its details${ib('How it is calculated', `<p>Cost uses FIFO: when you sell, the oldest units go first. Fees are included in the cost.</p><p>On mobile, the pill is what you have gained or lost since buying and the line is the fund's price over the last 3 months.</p>${res.positions.some((p) => p.open && /pown/.test(priceSub(p))) ? '<p><span class="pown">*</span> Price of your buy: that fund has no close for that day yet.</p>' : ''}`)}</p>${res.positions.some((p) => p.open && p.value > 0) && !DEMO ? '<button class="btn small" type="button" data-act="sell-sim">How much is left if I sell?</button>' : ''}</div>
   </section>`;
   const last = `<section class="panel"><div class="panel-h"><h2>Last session</h2><span class="small muted">each asset's last close against the previous one</span></div>${mvT}</section>`;
   vPositions.parts = { main: posMain, last, reb };
@@ -3955,7 +4077,7 @@ function dropHistory() {
   const th = ddTh(); const eps = dropEpisodes(th); const cov = priceCoverage(); const since = cov && cov.since;
   const n = eps.reduce((s, e) => s + e.weeks.length, 0);
   return `<div class="drop-hist" id="dropHist"><div class="panel-h"><h3>Weeks that fell more than ${pct(th, 0)}</h3><div class="seg" role="group" aria-label="Threshold">${DROP_TH.map((t) => `<button type="button" data-ddth="${t}" aria-pressed="${t === th}">${pct(t, 0)}</button>`).join('')}</div></div>
-    ${eps.length ? `<p class="small muted" style="margin:0">${wkLbl(n)} in your history; how far it fell each time from the previous high and how long it took to get back to it.</p><ul class="drop-list">${eps.slice().reverse().map((e) => epLine(e, since)).join('')}</ul>${cov && cov.low ? '<p class="small muted" style="margin:0">Many older prices of your funds are scattered, not daily: the exact week of each fall may vary slightly.</p>' : ''}` : `<p class="small muted" style="margin:0">No week in your history has fallen more than ${pct(th, 0)}.</p>`}</div>`;
+    ${eps.length ? `<p class="small muted" style="margin:0">${wkLbl(n)} in your history${ib('Weeks of decline', `<p>Each row is a streak: how far your portfolio fell from the previous high and how long it took to get back to it.</p>${cov && cov.low ? '<p>Many older prices of your funds are scattered, not daily: the exact week of each fall may vary slightly.</p>' : ''}`)}</p><ul class="drop-list">${eps.slice().reverse().map((e) => epLine(e, since)).join('')}</ul>` : `<p class="small muted" style="margin:0">No week in your history has fallen more than ${pct(th, 0)}.</p>`}</div>`;
 }
 /* ---------- Home: "Today's estimate" (idea 18) ----------
  * Until a fund's NAV arrives, its estimated move from the close of its index in euros.
@@ -4380,16 +4502,17 @@ function toReview() {
 }
 function vHome() {
   if (!res || !res.series.length) return emptyState('Add assets and transactions to see your portfolio.');
-  return `<div class="grid g-2e">${moveBreakdown() || ''}${toReview()}</div>
+  return `<section class="panel evo-hero">
+    <div class="panel-h"><h2>Over time</h2>${evoSeg()}</div>
+    <div class="legend" id="mainLegend"></div>
+    <div class="chart tall"><canvas id="cMain" role="img" aria-label="Net worth over time; slide to see each day in the big figure"></canvas></div>
+    <div class="evo-per">${periodSeg(ui.period, 'p')}</div>
+    <div class="small muted" id="mainFoot"></div>
+  </section>
+  <div class="grid g-2e">${moveBreakdown() || ''}${toReview()}</div>
   ${estPanel()}
   ${dropLine()}
-  ${goalLine()}
-  <section class="panel">
-    <div class="panel-h"><h2>Over time</h2>${periodSeg(ui.period, 'p')}</div>
-    <div class="evo-bar">${evoSeg()}<div class="legend" id="mainLegend"></div></div>
-    <div class="chart tall"><canvas id="cMain" role="img" aria-label="Net worth over time"></canvas></div>
-    <div class="small muted" id="mainFoot"></div>
-  </section>`;
+  ${goalLine()}`;
 }
 vHome.after = function () { vSummary.after(); };
 /** The savings goal in one line (the detail lives in Plan). */
@@ -4525,20 +4648,17 @@ function vAnalysis() {
     kpi('Costs', eur(fees), 'trading · the TER is on the asset page'),
     kpi('Your money has earned', pctS(t.xirr, 1), 'annual IRR · since the start', cls(t.xirr), `Money-weighted: it takes into account when and how much you contributed. The one on Home (${ok(t.twrAnn) ? `≈ ${pctS(t.twrAnn, 0)} a year` : 'TWR'}) measures the strategy, as if all the money had been there from the start. If you contributed a lot just before rises, the IRR comes out higher.`),
   ].join('');
-  const idx = res.benchmark && b ? `<section class="panel" id="idxPanel"><div class="panel-h"><div><h2>Against ${esc(benchName())}</h2><span class="small muted">each euro of your strategy against the index, in the period</span></div><div class="legend"><span><i class="line" style="background:${cssv('--s1')}"></i>You</span><span><i class="line" style="background:${cssv('--s2')}"></i>${esc(benchName())}</span></div></div>
-    ${ix ? `<p class="idx-lead">${since()} With the same money in the index you would have <b class="num">${eur(ix.sim, 0)}</b>; you have <b class="num">${eur(ix.V, 0)}</b> (<span class="${cls(ix.V - ix.sim)}">${eurS(ix.V - ix.sim, 0)}</span>). <span class="small muted">The points below measure the strategy, as if all the money had been there from the start; the euros, your real money with its dates. That is why they are not proportional.</span></p>` : ''}
+  const idx = res.benchmark && b ? `<section class="panel" id="idxPanel"><div class="panel-h"><div><h2>Against ${esc(benchName())}${ib('Against the index', `<p>Compares each euro of your strategy with the same euro in ${esc(benchName())}, over the period chosen above.</p>${ix ? `<p>The percentages measure the strategy, as if all the money had been there from the start. The euros use your real money with its dates. That is why they are not proportional.</p><p>Since the start you have put in out of your pocket (buys − sales) ${eur(ix.pocket, 0)}. Index IRR ${pctS(ix.simIrr, 1)}, yours ${pctS(ix.irr, 1)}.</p>` : ''}${!low && ok(b.beta) ? `<p>With a beta of ${ratio(b.beta)}, if the index falls 10 % your portfolio tends to fall ~${pct(Math.abs(b.beta * 0.1), 1)}.</p>` : ''}<p class="muted">The index is chosen in Settings.</p>`)}</h2><span class="small muted">${ok(diff) ? `${diff >= 0 ? 'You beat it by' : 'You trail it by'} ${ppt(Math.abs(diff), 1)} in the period` : 'in the period'}</span></div><div class="legend"><span><i class="line" style="background:${cssv('--s1')}"></i>You</span><span><i class="line" style="background:${cssv('--s2')}"></i>${esc(benchName())}</span></div></div>
+    ${ix ? `<p class="idx-lead">${since()} With the same money in the index you would have <b class="num">${eur(ix.sim, 0)}</b>; you have <b class="num">${eur(ix.V, 0)}</b> (<span class="${cls(ix.V - ix.sim)}">${eurS(ix.V - ix.sim, 0)}</span>).</p>` : ''}
     <div class="chart"><canvas id="cVsB" role="img" aria-label="Your return against the index"></canvas></div>
     <div class="idx3"><div class="tile"><span class="l">You</span><span class="v num ${cls(st.twr)}">${pctS(st.twr, 1)}</span></div><div class="tile"><span class="l">Index</span><span class="v num ${cls(b.twr)}">${pctS(b.twr, 1)}</span></div><div class="tile"><span class="l">Difference</span><span class="v num ${cls(diff)}">${ppt(diff, 1, true)}</span></div></div>
-    <p class="small" style="margin:0">In the period ${diff >= 0 ? 'you beat it' : 'you trail it'} by <b>${ppt(Math.abs(diff), 1)}</b>.${!low && ok(b.beta) ? ` With a beta of ${ratio(b.beta)}, if the index falls 10 % your portfolio tends to fall ~${pct(Math.abs(b.beta * 0.1), 1)}.` : ''}</p>
-    ${ix ? `<div class="idx-euros">${since()} Out of your pocket (buys − sales): ${eur(ix.pocket, 0)} · index IRR ${pctS(ix.simIrr, 1)}, yours ${pctS(ix.irr, 1)}.</div>` : ''}
     <details class="an-more"><summary>More data against the index</summary><div class="stats">
       ${S3('Beta', ratio(b.beta))}${S3('Annual alpha', pctS(b.alpha), cls(b.alpha))}${S3('Correlation', ratio(b.corr))}${S3('Tracking error', pct(b.trackingError, 1))}${S3('Upside capture', pct(b.upCapture, 0))}${S3('Downside capture', pct(b.downCapture, 0))}${S2('Weeks compared', String(b.weeks))}
     </div>${low ? '<p class="small muted">With so few daily prices, beta, alpha and the captures are hidden: they would be distorted.</p>' : ''}
     ${ix ? `<div class="chart sm" style="margin-top:10px"><canvas id="cIdx" role="img" aria-label="Your investments against the same money in the index, in euros"></canvas></div><p class="note" style="margin:6px 0 0">In euros: your investments, the same money on the same dates in the index, and what came out of your pocket. The index is chosen in Settings.</p>` : ''}</details>
   </section>` : '';
-  const monthsPanel = `<section class="panel" id="monthPanel"><div class="panel-h"><h2>Month by month</h2><span class="small muted">TWR per month; ${window.innerWidth < 640 ? 'the last row' : 'the last column'}, the year</span></div>${heatmap()}
-    ${mv.length ? `<p class="small muted" style="margin:6px 0 0">The table shows your whole history. In the chosen period (${fdate(st.from)} – ${fdate(st.to)}), ${mPos} of ${mv.length} months were positive${mAll.length > mv.length ? ` (not counting ${mAll.length - mv.length} with no data, "n/a")` : ''}. Best, ${mName(bestM[0])} (${pctS(bestM[1], 1)}); worst, ${mName(worstM[0])} (${pctS(worstM[1], 1)}).</p>` : ''}</section>`;
-  const risk = `<section class="panel" id="riskPanel"><div class="panel-h"><h2>Risk and drawdowns</h2><span class="small muted" id="ddInfo"></span></div>
+  const monthsPanel = `<section class="panel" id="monthPanel"><div class="panel-h"><div><h2>Month by month${ib('Month by month', `<p>Return (TWR) of each month; ${window.innerWidth < 640 ? 'the last row' : 'the last column'} is the year's.</p><p>The table shows your whole history, not just the chosen period.${mAll.length > mv.length ? ` "n/a": months without enough price data (${mAll.length - mv.length} in the period).` : ''}</p>`)}</h2>${mv.length ? `<span class="small muted">${mPos} of ${mv.length} months positive · best ${mName(bestM[0])} (${pctS(bestM[1], 1)}), worst ${mName(worstM[0])} (${pctS(worstM[1], 1)})</span>` : ''}</div></div>${heatmap()}</section>`;
+  const risk = `<section class="panel" id="riskPanel"><div class="panel-h"><h2>Risk and drawdowns${low ? ib('Risk and drawdowns', '<p>With so few daily prices, volatility and VaR cannot be interpreted yet, and the exact week of each fall may vary slightly.</p>') : ''}</h2><span class="small muted" id="ddInfo"></span></div>
     <div class="chart sm"><canvas id="cDD" role="img" aria-label="Drawdown from highs"></canvas></div>
     <div class="stats">
       ${S2('Maximum drawdown in the period', pct(st.maxDD, 1), 'loss', st.maxDDPeak ? `${fdate(st.maxDDPeak)} → ${fdate(st.maxDDTrough)}${st.maxDDTrough ? (st.maxDDRecovery ? ` · recovered on ${fdate(st.maxDDRecovery)}` : ' · not recovered') : ''}` : '')}
@@ -4546,12 +4666,10 @@ function vAnalysis() {
       ${S3('Weekly VaR 95 %', pct(st.var95), '', ok(st.var95) ? `≈ ${eur(st.var95 * V, 0)} today · exceeded 1 week in 20` : 'needs ≥ 20 weeks')}
       ${S3('Weekly CVaR 95 %', pct(st.cvar95), '', ok(st.cvar95) ? `≈ ${eur(st.cvar95 * V, 0)} on average in those weeks` : '')}
     </div>
-    ${low ? '<p class="small muted" style="margin:6px 0 0">With so few daily prices, volatility and VaR cannot be interpreted yet.</p>' : ''}
     ${dropHistory()}</section>`;
-  const contrib = `<section class="panel"><div class="panel-h"><div><h2>What each fund has contributed ${since()}</h2><span class="small muted">unrealized + realized + income; closed ones in grey; those under €20, grouped</span></div></div><div class="chart sm" id="contribBox"><canvas id="cContrib" role="img" aria-label="Contribution by asset"></canvas></div></section>`;
-  return `<div class="an-top">${periodSeg(ui.aPeriod, 'ap')}<span class="small muted">Everything in this tab uses this period (${fdate(st.from)} – ${fdate(st.to)}), except what is marked ${since()}</span></div>
-  ${st.days < 365 ? '<div class="banner info"><div><b>Short period.</b> With less than a year of data the figures change a lot from one week to the next: take them as a guide.</div></div>' : ''}
-  ${low ? `<div class="banner" id="covWarn"><div><b>Few daily prices:</b> in ${pct(cov.share, 0)} of the sessions in the period most of the value has no quote for that day. That is why volatility, VaR, beta and the captures are hidden${cov.since ? `. Choose a period from ${fdate(cov.since)} to see them` : ''}.</div></div>` : ''}
+  const contrib = `<section class="panel"><div class="panel-h"><div><h2>What each fund has contributed${ib('What each fund has contributed', '<p>Since the start: what you have gained or lost without selling (unrealized), plus what you realized when selling, plus income.</p><p>Closed positions are shown in grey and those under €20 are grouped.</p>')}</h2><span class="small muted">since the start</span></div></div><div class="chart sm" id="contribBox"><canvas id="cContrib" role="img" aria-label="Contribution by asset"></canvas></div></section>`;
+  return `<div class="an-top">${periodSeg(ui.aPeriod, 'ap')}<span class="small muted">${fdate(st.from)} – ${fdate(st.to)}${ib('The period', `<p>Everything in this tab uses this period, except what is marked "since the start".</p>${st.days < 365 ? '<p>With less than a year of data, the figures change a lot from one week to the next: take them as a guide.</p>' : ''}${low ? `<p>Few daily prices: in ${pct(cov.share, 0)} of the sessions in the period most of the value has no quote for that day. That is why volatility, VaR, beta and the captures are hidden${cov.since ? `. Choose a period from ${fdate(cov.since)} to see them` : ''}.</p>` : ''}`)}</span></div>
+  ${low ? `<p class="small muted" id="covWarn" style="margin:-4px 2px 0">Few daily prices: some risk figures are hidden.</p>` : ''}
   <section class="kpis">${kp}</section>
   ${idx}
   ${monthsPanel}
@@ -5542,6 +5660,22 @@ function foldPanels(v) {
   });
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-fold]'); if (!b) return; const P = foldGet(); P[b.dataset.fold] = b.getAttribute('aria-expanded') === 'true' ? 0 : 1; try { localStorage.setItem('portfolio-fold', JSON.stringify(P)); } catch (er) {} render(); const f = $(`[data-fold="${CSS.escape(b.dataset.fold)}"]`); if (f) f.focus({ preventScroll: true }); });
+/** iPhone: the Claude app's viewer can give the page a frame taller than what is visible (its own header pushes the frame down),
+ *  so a bar at bottom:0 ends up half hidden. When the frame is suspiciously close to the full screen height, lift the bar. */
+function navLift() {
+  let lift = 0;
+  try {
+    const ios = /iP(hone|od)/.test(navigator.userAgent);
+    const framed = window.self !== window.top;
+    if (ios && framed && innerWidth <= 640) {
+      const sh = innerHeight > innerWidth ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+      const chrome = sh - innerHeight; // status bar + the viewer's header, when the frame is sized right
+      lift = Math.max(0, Math.min(90, 116 - chrome));
+    }
+  } catch (e) { lift = 0; }
+  navLift.v = lift; document.documentElement.style.setProperty('--navlift', lift + 'px');
+}
+navLift(); addEventListener('resize', navLift);
 function dupTx(id) {
   const x = S.txs[id]; if (!x) return toast('The sample portfolio cannot be edited.');
   const { id: _i, created, seq, note, ...rest } = x;
@@ -5625,6 +5759,66 @@ function openRepeatBuys() {
       const tot = cs.reduce((s, c) => s + c.amt, 0);
       toast(`${ids.length} ${ids.length === 1 ? 'buy added' : 'buys added'} · ${eur(tot)}`, 8000, { label: 'Undo', fn: async () => { try { for (const id of ids) { if (!S.txs[id]) continue; if (typeof toTrash === 'function') await toTrash('tx', id, S.txs[id], 'undo'); await remove('txs', id); } toast('Buys undone.'); } catch (e) { toast('Could not undo: ' + (e.message || e.code)); } } });
     });
+  });
+}
+/* ---------- Quick buy (Toss-style): big amount, own number pad, fund chips; saves at the fund's NAV of that date ---------- */
+function quickBuyAssets() {
+  const rb = recentBuys().map((x) => x.assetId); const open = res ? res.positions.filter((p) => p.open).sort((a, b) => b.value - a.value).map((p) => p.assetId) : [];
+  return [...new Set([...rb, ...open])].map(assetById).filter((a) => a && !a.inactive && a.type !== 'cash');
+}
+function qbPrice(a, date) { if (!a) return null; if (a.type === 'fund') { const n = navOn(a.id, date); return n && n.v > 0 ? { d: n.d, v: n.v } : null; } const lp = lastPx(a.id); return lp && +lp[1] > 0 ? { d: lp[0], v: +lp[1] } : null; }
+function quickBuy() {
+  const list = quickBuyAssets(); if (DEMO || !list.length) return openTxForm({ type: 'buy' }, null, true);
+  const st = { amt: '', id: list[0].id, date: todayStr() };
+  const chip = (a) => `<button type="button" class="qb-chip" data-qb-a="${esc(a.id)}" aria-pressed="${a.id === st.id}">${esc(a.ticker || a.name)}</button>`;
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
+  openModal(`<div class="panel-h"><h2>Record a buy</h2><button class="btn ghost" type="button" data-close>Close</button></div>
+  <div class="qb">
+    <div class="qb-q small muted">How much did you buy?</div>
+    <div class="qb-amt num" id="qbAmt" aria-live="polite">€0</div>
+    <div class="qb-chips" role="group" aria-label="Fund">${list.map(chip).join('')}</div>
+    <label class="qb-date small muted">Date <input type="date" id="qbDate" value="${esc(st.date)}" max="${esc(todayStr())}"></label>
+    <div class="qb-px small muted" id="qbPx"></div>
+    <div class="qb-pad" aria-label="Number pad">${keys.map((k) => `<button type="button" data-qb-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k === '.' ? 'Decimal point' : k}">${k}</button>`).join('')}</div>
+    <div class="err" id="qbErr"></div>
+    <button class="btn primary qb-go" type="button" id="qbGo" disabled>Record buy</button>
+    <button class="btn ghost qb-more" type="button" id="qbMore">More options: fees, exact quantity or another transaction</button>
+  </div>`, (m) => {
+    const a = () => assetById(st.id);
+    const upd = () => {
+      const v = parseNum(st.amt) || 0;
+      const [ip, dp] = st.amt.split('.'); $('#qbAmt').textContent = st.amt ? `€${ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${dp != null ? '.' + dp : ''}` : '€0';
+      const px = qbPrice(a(), st.date); const fx = a() && a().currency !== 'EUR';
+      $('#qbPx').innerHTML = fx ? 'This asset is quoted in another currency: the full form opens.' : px ? `${a().type === 'fund' ? 'NAV' : 'Last price'} on ${fdate(px.d, { year: undefined })}: ${money(px.v, a().currency, px.v >= 100 ? 2 : 4)}${v > 0 ? ` · ${numf(v / px.v, 4)} units` : ''}` : 'No price for that date: the full form opens.';
+      $('#qbGo').disabled = !(v > 0);
+      if (st.amt) m.dataset.dirty = '1'; else delete m.dataset.dirty;
+    };
+    const key = (k) => {
+      if (k === '⌫') st.amt = st.amt.slice(0, -1);
+      else if (k === '.') { if (!st.amt.includes('.')) st.amt = (st.amt || '0') + '.'; }
+      else { const [i, d] = st.amt.split('.'); if (d != null && d.length >= 2) return; if (d == null && i.length >= 7) return; st.amt = st.amt === '0' ? k : st.amt + k; }
+      upd();
+    };
+    // #modal outlives this sheet: drop the previous sheet's handlers, and do nothing once the sheet is gone
+    if (m._qbAbort) m._qbAbort.abort(); const ac = new AbortController(); m._qbAbort = ac;
+    m.addEventListener('click', (e) => { if (!m.querySelector('.qb')) return; const b = e.target.closest('[data-qb-k],[data-qb-a]'); if (!b) return; if (b.dataset.qbK) key(b.dataset.qbK); else { st.id = b.dataset.qbA; $$('[data-qb-a]', m).forEach((z) => z.setAttribute('aria-pressed', String(z === b))); upd(); } }, { signal: ac.signal });
+    m.addEventListener('keydown', (e) => { if (!m.querySelector('.qb') || e.target.matches('input')) return; if (/^[0-9]$/.test(e.key)) { key(e.key); e.preventDefault(); } else if (e.key === ',' || e.key === '.') { key('.'); e.preventDefault(); } else if (e.key === 'Backspace') { key('⌫'); e.preventDefault(); } else if (e.key === 'Enter' && !$('#qbGo').disabled) { $('#qbGo').click(); e.preventDefault(); } }, { signal: ac.signal });
+    $('#qbDate').addEventListener('change', (e) => { st.date = e.target.value || todayStr(); upd(); });
+    const full = () => { const v = parseNum(st.amt); const px = qbPrice(a(), st.date); delete m.dataset.dirty; closeModal(); openTxForm(Object.assign({ type: 'buy', assetId: st.id, date: st.date }, v > 0 ? { _amt: st.amt } : {}, px && a().currency === 'EUR' ? { price: String(px.v) } : {}), null, true); };
+    $('#qbMore').addEventListener('click', full);
+    $('#qbGo').addEventListener('click', async () => {
+      const v = parseNum(st.amt), fa = a(), px = qbPrice(fa, st.date), err = $('#qbErr'); err.textContent = '';
+      if (!(v > 0)) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(st.date) || st.date > todayStr()) { err.textContent = 'The date cannot be in the future.'; return; }
+      if (!fa || fa.currency !== 'EUR' || !px) return full();
+      const o = { type: 'buy', date: st.date, assetId: fa.id, qty: +(v / px.v).toFixed(8), price: px.v, fees: 0, note: '', created: new Date().toISOString() };
+      const id = uid(); const b = $('#qbGo'); b.disabled = true;
+      try {
+        await save('txs', id, o); delete m.dataset.dirty; closeModal();
+        toast(`Buy recorded: ${eur(v)} in ${fa.ticker || fa.name}.`, 7000, { label: 'Undo', fn: () => deleteTx(id) });
+      } catch (e) { b.disabled = false; err.textContent = e.code === 'invalid_argument' ? 'You do not have permission to save on this page.' : 'Could not save: ' + (e.message || e.code); }
+    });
+    upd();
   });
 }
 /* ---- Recurring contributions (settings.recurring, optional) ---- */
@@ -5819,6 +6013,7 @@ document.addEventListener('click', async (ev) => {
   if (t.matches('[data-close]')) return closeModal();
   if (t.matches('#tabs button')) { const was = ui.tab; ui.tab = t.dataset.tab; try { history.replaceState(null, '', '#' + ui.tab); } catch (e) {} render(); if (was !== ui.tab) window.scrollTo(0, 0); return; }
   if (t.dataset.toast) { ev.preventDefault(); toast(t.dataset.toast, 9000); return; }
+  if (t.dataset.info) { ev.preventDefault(); return openInfo(t.dataset.info); }
   if (t.dataset.goto) { ev.preventDefault(); if ($('#overlay') && !$('#overlay').hidden) closeModal(); ui.tab = t.dataset.goto; if (t.dataset.period) { ui.aPeriod = t.dataset.period; persistUI(); } try { history.replaceState(null, '', '#' + ui.tab); } catch (e) {} render(); window.scrollTo(0, 0); const to = t.dataset.to && $('#' + t.dataset.to); if (to) setTimeout(() => to.scrollIntoView({ block: 'start' }), 80); return; }
   if (t.dataset.p) { ui.period = t.dataset.p; persistUI(); render(); return; }
   if (t.dataset.aimode) { ui.aiMode = t.dataset.aimode; persistUI(); render(); return; }
@@ -5838,7 +6033,7 @@ document.addEventListener('click', async (ev) => {
   if (t.dataset.gotoTx) { ui.txf = { asset: t.dataset.gotoTx, type: '', year: '', q: '' }; ui.tab = 'transactions'; closeModal(); render(); window.scrollTo(0, 0); return; }
   if (t.dataset.bt) return bottomNav(t.dataset.bt);
   if (t.dataset.sheetTab) { closeModal(); ui.tab = t.dataset.sheetTab; try { history.replaceState(null, '', '#' + ui.tab); } catch (e) {} render(); window.scrollTo(0, 0); return; }
-  if (t.dataset.qtx) { closeModal(); return openTxForm({ type: t.dataset.qtx }, null, true); }
+  if (t.dataset.qtx) { closeModal(); if (t.dataset.qtx === 'buy' && matchMedia('(max-width:640px)').matches) return quickBuy(); return openTxForm({ type: t.dataset.qtx }, null, true); }
   if (t.dataset.editTx) { const x = S.txs[t.dataset.editTx]; if (x) openTxForm(x); else toast('The sample portfolio cannot be edited.'); return; }
   if (t.dataset.delTx) { if (DEMO) return toast('The sample portfolio cannot be edited.'); if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = delTxLabel(t.dataset.delTx); setTimeout(() => { if (t.isConnected) { t.dataset.armed = ''; t.textContent = 'Delete'; } }, 3000); return; } await deleteTx(t.dataset.delTx); return; }
   if (t.dataset.trashRestore) { t.disabled = true; return restoreTrash(t.dataset.trashRestore); }

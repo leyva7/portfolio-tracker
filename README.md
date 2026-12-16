@@ -24,10 +24,10 @@ The app has four sections, each answering one question, plus a settings area.
 - Total net worth (investments + cash), today's change, and the return since inception with its annualized equivalent.
 - "This week": what moved the portfolio, notable drops, and an intraday estimate for funds whose NAV hasn't been published yet.
 - "To review": at most three alerts, such as stale prices, data that doesn't reconcile, or tiny leftover positions.
-- Evolution chart: net worth against money contributed, with the gain band, or a breakdown by asset class.
+- Evolution chart right under the big figure: net worth against money contributed, with the gain band, or a breakdown by asset class. Slide a finger (or the mouse) over it to see each day's net worth in the big figure.
 
 **Portfolio: what do I own?**
-- Positions with value, gain and a sparkline. Each asset has a detail sheet with its history, its trades and a sale simulator that shows the tax impact.
+- Positions with value, a gain pill and a 3-month sparkline. Each asset has a detail sheet with its history, its trades and a sale simulator that shows the tax impact.
 - Cash accounts and their movements (deposits, withdrawals, interest).
 - Allocation by asset class, by region (bars or a **world map**) and by fund, against target weights.
 - One combined list of transactions, a rebalancing view and an "I'm going to invest…" calculator that splits a contribution by target weights without selling.
@@ -50,7 +50,7 @@ The app has four sections, each answering one question, plus a settings area.
 - Data safety: a 90-day trash with "Undo", automatic daily and monthly backups inside the database, and manual backups.
 - Light/dark theme, a privacy mode that hides amounts, and what you pay in fund fees (TER).
 
-It works well on mobile, with a bottom navigation bar and slide-up sheets for forms, and it is fully keyboard accessible.
+It works well on mobile, with a bottom navigation bar, slide-up sheets for forms and a quick "Record a buy" sheet with a large number pad. Long explanations live behind small "i" buttons instead of inside the cards. On wide screens (1800 px or more) the panels are rearranged side by side to use the whole width. It is fully keyboard accessible.
 
 ## Try it in a minute
 
