@@ -1,0 +1,30 @@
+# Checks on every PR: no personal data, generated files up to date, tests.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: No personal data
+        run: bash tests/check-personal-data.sh
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: bash tests/run-all.sh
+      - name: app.html matches src/
+        run: git diff --exit-code --stat -- app.html
